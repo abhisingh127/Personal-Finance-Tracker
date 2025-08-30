@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f8fafc; /* Tailwind gray-50 */
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-700">Personal Finance Tracker</h1>
+            <p class="text-gray-500 mt-2">A simple way to manage your income and expenses.</p>
+        </header>
+
+        <!-- Financial Summary Cards -->
+        <section id="summary-section" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                <h2 class="text-lg font-semibold text-green-600">Total Income</h2>
+                <p id="total-income" class="text-3xl font-bold mt-2">$0.00</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                <h2 class="text-lg font-semibold text-red-600">Total Expenses</h2>
+                <p id="total-expense" class="text-3xl font-bold mt-2">$0.00</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                <h2 class="text-lg font-semibold text-blue-600">Net Balance</h2>
+                <p id="net-balance" class="text-3xl font-bold mt-2">$0.00</p>
+            </div>
+        </section>
+
+        <!-- Add Transaction Form -->
+        <section id="form-section" class="bg-white p-8 rounded-lg shadow-md mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-gray-700">Add New Transaction</h2>
+            <form id="transaction-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">Transaction Type</label>
+                    <div class="flex items-center space-x-6">
+                        <label class="flex items-center">
+                            <input type="radio" name="type" value="Income" class="h-4 w-4 text-green-600 border-gray-300 focus:ring-green-500" checked>
+                            <span class="ml-2 text-gray-700">Income</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="type" value="Expense" class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500">
+                            <span class="ml-2 text-gray-700">Expense</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-600">Amount ($)</label>
+                        <input type="number" id="amount" placeholder="e.g., 50.75" step="0.01" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="category" class="block text-sm font-medium text-gray-600">Category</label>
+                        <input type="text" id="category" placeholder="e.g., Salary, Groceries" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-600">Description</label>
+                    <input type="text" id="description" placeholder="e.g., Monthly paycheck" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                
+                <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                    Add Transaction
+                </button>
+            </form>
+        </section>
+
+        <!-- Transactions List and Spending Chart -->
+        <section class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+            <div class="lg:col-span-3 bg-white p-8 rounded-lg shadow-md">
+                 <h2 class="text-2xl font-bold mb-6 text-gray-700">Transaction History</h2>
+                 <div class="overflow-x-auto">
+                     <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-list" class="bg-white divide-y divide-gray-200">
+                            <!-- Transactions will be injected here by JavaScript -->
+                        </tbody>
+                    </table>
+                 </div>
+            </div>
+            <div class="lg:col-span-2 bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold mb-6 text-gray-700">Spending by Category</h2>
+                <div class="chart-container" style="position: relative; height:40vh; width:100%">
+                    <canvas id="category-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const transactionForm = document.getElementById('transaction-form');
+            const transactionList = document.getElementById('transaction-list');
+            const totalIncomeEl = document.getElementById('total-income');
+            const totalExpenseEl = document.getElementById('total-expense');
+            const netBalanceEl = document.getElementById('net-balance');
+            const categoryChartCanvas = document.getElementById('category-chart').getContext('2d');
+
+            let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            let categoryChart;
+
+            // Saves transactions to local storage
+            const saveTransactions = () => {
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+            };
+
+            // Renders all transactions in the table
+            const renderTransactions = () => {
+                transactionList.innerHTML = '';
+                if (transactions.length === 0) {
+                    transactionList.innerHTML = `<tr><td colspan="5" class="text-center text-gray-500 py-4">No transactions yet.</td></tr>`;
+                    return;
+                }
+                
+                transactions.forEach(t => {
+                    const row = document.createElement('tr');
+                    const typeColor = t.type === 'Income' ? 'text-green-600' : 'text-red-600';
+                    const sign = t.type === 'Income' ? '+' : '-';
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(t.timestamp).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold ${typeColor}">${t.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${t.category}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold ${typeColor}">${sign}$${t.amount.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${t.description}</td>
+                    `;
+                    transactionList.appendChild(row);
+                });
+            };
+
+            // Updates the summary cards
+            const updateSummary = () => {
+                const totalIncome = transactions
+                    .filter(t => t.type === 'Income')
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                const totalExpense = transactions
+                    .filter(t => t.type === 'Expense')
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                const netBalance = totalIncome - totalExpense;
+
+                totalIncomeEl.textContent = `$${totalIncome.toFixed(2)}`;
+                totalExpenseEl.textContent = `$${totalExpense.toFixed(2)}`;
+                netBalanceEl.textContent = `$${netBalance.toFixed(2)}`;
+            };
+
+            // Renders the spending by category chart
+            const renderCategoryChart = () => {
+                const expenseByCategory = transactions
+                    .filter(t => t.type === 'Expense')
+                    .reduce((acc, t) => {
+                        acc[t.category] = (acc[t.category] || 0) + t.amount;
+                        return acc;
+                    }, {});
+
+                const labels = Object.keys(expenseByCategory);
+                const data = Object.values(expenseByCategory);
+
+                if (categoryChart) {
+                    categoryChart.destroy();
+                }
+
+                categoryChart = new Chart(categoryChartCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.length > 0 ? labels : ['No Expenses'],
+                        datasets: [{
+                            label: 'Spending by Category',
+                            data: data.length > 0 ? data : [1],
+                            backgroundColor: labels.length > 0 ? [
+                                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
+                                '#9966FF', '#FF9F40', '#C9CBCF', '#4D5360'
+                            ] : ['#E5E7EB'],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null && labels.length > 0) {
+                                            label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            // Handles the form submission to add a new transaction
+            transactionForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const type = document.querySelector('input[name="type"]:checked').value;
+                const amount = parseFloat(document.getElementById('amount').value);
+                const category = document.getElementById('category').value;
+                const description = document.getElementById('description').value;
+
+                if (!amount || !category || !description) {
+                    alert('Please fill in all fields.');
+                    return;
+                }
+
+                const newTransaction = {
+                    amount,
+                    type,
+                    category,
+                    description,
+                    timestamp: new Date().getTime()
+                };
+
+                transactions.push(newTransaction);
+                transactions.sort((a, b) => b.timestamp - a.timestamp); // Sort by most recent first
+
+                saveTransactions();
+                renderAll();
+                transactionForm.reset();
+            });
+            
+            // Initial render function
+            const renderAll = () => {
+                renderTransactions();
+                updateSummary();
+                renderCategoryChart();
+            }
+
+            // Load and display initial data
+            renderAll();
+        });
+    </script>
+</body>
+</html>
